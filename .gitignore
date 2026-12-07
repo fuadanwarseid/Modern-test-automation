@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+.coverage
+coverage/
+node_modules/
+dist/
+playwright-report/
+test-results/
+.tmp/
+*.log

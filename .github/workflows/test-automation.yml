@@ -1,0 +1,120 @@
+name: WCPMS test automation
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: wcpms_test_runner
+          POSTGRES_USER: wcpms_test
+          POSTGRES_PASSWORD: wcpms_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U wcpms_test -d wcpms_test_runner" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      TEST_DATABASE_URL: postgresql://wcpms_test:wcpms_test@127.0.0.1:5432/wcpms_test_runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
+      - run: python -m pip install -r backend/requirements-test.txt
+      - name: Verify migrations
+        working-directory: backend
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+      - name: Unit, PostgreSQL integration, and HTTP contract tests
+        working-directory: backend
+        run: python -m coverage run manage.py test tests --noinput
+      - name: Check and export backend line and branch coverage
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        run: |
+          python -m coverage report
+          python -m coverage html
+          python -m coverage xml
+          test -s ../.tmp/coverage/backend.xml
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: backend-coverage
+          path: .tmp/coverage/
+          include-hidden-files: true
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Component tests and coverage check
+        run: |
+          npm run test:unit -- --coverage
+          test -s coverage/cobertura-coverage.xml
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: wcpms_e2e
+          POSTGRES_USER: wcpms_test
+          POSTGRES_PASSWORD: wcpms_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U wcpms_test -d wcpms_e2e" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      WCPMS_E2E_DATABASE_URL: postgresql://wcpms_test:wcpms_test@127.0.0.1:5432/wcpms_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r backend/requirements-test.txt
+      - name: Install locked UI dependencies and Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run three Chromium journeys
+        working-directory: frontend
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-evidence
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/

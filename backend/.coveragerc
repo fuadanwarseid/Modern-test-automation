@@ -1,0 +1,13 @@
+[run]
+branch = True
+source = apps.projects, apps.materials, apps.budget
+omit = */migrations/*, */tests/*, */admin.py, */apps.py
+
+[report]
+show_missing = True
+
+[html]
+directory = ../.tmp/coverage/backend-html
+
+[xml]
+output = ../.tmp/coverage/backend.xml

@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "id": {"type": "integer", "minimum": 1},
+    "decimal": {"type": "string", "pattern": "^-?[0-9]+\\.[0-9]{2}$"},
+    "date": {"type": "string", "format": "date"},
+    "progressRequest": {
+      "type": "object",
+      "required": ["percent_complete"],
+      "properties": {
+        "percent_complete": {"type": ["number", "string"]},
+        "report_date": {"$ref": "#/$defs/date"},
+        "narrative": {"type": "string"}
+      }
+    },
+    "progressResponse": {
+      "type": "object",
+      "required": ["id", "project", "report_date", "percent_complete", "narrative"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "project": {"$ref": "#/$defs/id"},
+        "percent_complete": {"$ref": "#/$defs/decimal"},
+        "report_date": {"$ref": "#/$defs/date"},
+        "narrative": {"type": "string"}
+      }
+    },
+    "stockOutRequest": {
+      "type": "object",
+      "required": ["material", "project", "movement_type", "quantity"],
+      "properties": {
+        "material": {"$ref": "#/$defs/id"},
+        "project": {"$ref": "#/$defs/id"},
+        "movement_type": {"const": "out"},
+        "quantity": {"type": ["number", "string"]}
+      }
+    },
+    "stockOutResponse": {
+      "type": "object",
+      "required": ["id", "material", "project", "movement_type", "quantity"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "material": {"$ref": "#/$defs/id"},
+        "project": {"$ref": "#/$defs/id"},
+        "movement_type": {"const": "out"},
+        "quantity": {"$ref": "#/$defs/decimal"}
+      }
+    },
+    "approvalResponse": {
+      "type": "object",
+      "required": ["id", "project", "is_approved", "approved_by"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "project": {"$ref": "#/$defs/id"},
+        "is_approved": {"const": true},
+        "approved_by": {"$ref": "#/$defs/id"}
+      }
+    },
+    "expenseRequest": {
+      "type": "object",
+      "required": ["project", "amount", "expense_date"],
+      "properties": {
+        "project": {"$ref": "#/$defs/id"},
+        "amount": {"type": ["number", "string"]},
+        "expense_date": {"$ref": "#/$defs/date"},
+        "force": {"type": "boolean"}
+      }
+    },
+    "expenseResponse": {
+      "type": "object",
+      "required": ["id", "project", "amount", "expense_date"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "project": {"$ref": "#/$defs/id"},
+        "amount": {"$ref": "#/$defs/decimal"},
+        "expense_date": {"$ref": "#/$defs/date"},
+        "force": false
+      }
+    },
+    "errorResponse": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["error_code", "message"],
+          "properties": {
+            "error_code": {"type": "string", "minLength": 1},
+            "message": {"type": "string", "minLength": 1},
+            "details": {"type": "object"}
+          }
+        }
+      }
+    }
+  }
+}

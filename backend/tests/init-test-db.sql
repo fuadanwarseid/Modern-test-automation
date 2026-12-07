@@ -1,0 +1,1 @@
+CREATE DATABASE wcpms_e2e;
