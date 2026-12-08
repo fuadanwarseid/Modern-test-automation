@@ -1,7 +1,7 @@
 """
 Budget models: BudgetPlan (one per project), BudgetCategory (planned
 breakdown) and Expense (actual spend). Implements the planned-vs-actual
-tracking, remaining-balance computation and threshold alerting of FREQ-6 /
+tracking, remaining balance computation and threshold alerting of FREQ-6 /
 UC-03.
 """
 from decimal import Decimal
@@ -18,7 +18,7 @@ class BudgetPlan(TenantAwareModel):
         "projects.Project", on_delete=models.CASCADE, related_name="budget_plan"
     )
     total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
-    currency = models.CharField(max_length=8, default=settings.DEFAULT_CURRENCY)
+    currency = models.CharField(max_length=9, default=settings.DEFAULT_CURRENCY)
     # Percentage of a category's planned amount at which an alert fires.
     alert_threshold_percent = models.PositiveSmallIntegerField(default=90)
     is_approved = models.BooleanField(default=False)

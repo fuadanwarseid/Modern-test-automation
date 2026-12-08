@@ -1,6 +1,6 @@
 # WCPMS test automation | SEng 532
 
-This standalone assessment artifact exercises **Site Progress**, **Material Stock**, and **Budget-Controlled Expenses** from the Web-Based Construction Project Management System. It retains the workflow rules, React interactions and independent HTTP expectations needed for the assignment. It does not need the private application, a production account, any cloud service, or real project data.
+This standalone assessment artifact exercises Site Progress, Material Stock, and Budget-Controlled Expenses from the Web-Based Construction Project Management System. It retains the workflow rules, React interactions and independent HTTP expectations needed for the assignment. It does not need the private application, a production account, any cloud service, or real project data.
 
 | Suite | What it exercises | Entry point |
 |---|---|---|
@@ -86,7 +86,7 @@ python manage.py seed_e2e --namespace e2e-demo00000001
 python manage.py runserver 127.0.0.1:58000 --noreload
 ```
 
-From `frontend/` in a second shell, run `npm run dev`. Visit `http://127.0.0.1:55173/login` and use the synthetic engineer and finance accounts, project ID and material name printed by the seed command. See the [presentation outline](docs/PRESENTATION_OUTLINE.md) for the walkthrough. Stop both servers before starting Playwright; its setup resets the demo database..
+From `frontend/` in a second shell, run `npm run dev`. Visit `http://127.0.0.1:55173/login` and use the synthetic engineer and finance accounts, project ID and material name printed by the seed command. See the [presentation outline](docs/PRESENTATION_OUTLINE.md) for the walkthrough. Stop both servers before starting Playwright; its setup resets the demo database.
 
 ## Report and Evidence
 
