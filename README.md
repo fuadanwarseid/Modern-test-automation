@@ -1,6 +1,6 @@
 # WCPMS test automation | SEng 532
 
-This standalone assessment artifact exercises **Site Progress**, **Material Stock**, and **Budget-Controlled Expenses** from the Web-Based Construction Project Management System. It retains the workflow rules, React interactions and independent HTTP expectations needed for the assignment. It does not need the private application, a production account, any cloud service, or real project data.
+This standalone assessment artifact exercises Site Progress, Material Stock, and Budget-Controlled Expenses from the Web-Based Construction Project Management System. It retains the workflow rules, React interactions and independent HTTP expectations needed for the assignment. It does not need the private application, a production account, any cloud service, or real project data.
 
 | Suite | What it exercises | Entry point |
 |---|---|---|
